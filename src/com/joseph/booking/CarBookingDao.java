@@ -1,110 +1,63 @@
 package com.joseph.booking;
 
-import com.joseph.car.Car;
-import com.joseph.car.CarDao;
-
 import java.util.Arrays;
 import java.util.UUID;
 
 public class CarBookingDao {
-    private static CarBooking[] carBookings = {};
-    private CarDao carDao = new CarDao();
+    private static CarBooking[] carBookings = new CarBooking[50];
+    private static int nextAvailableIndex = 0;
 
-
-    public CarBooking[] getBookings() {
-        return carBookings;
-    }
-
-    public Car[] getAvailableCars() {
-        Car[] available = {};
-        for (Car car : carDao.getAllCars()) {
-            boolean isBooked = false;
-            for (CarBooking carBooking : carBookings) {
-                if (car.getCarId().equals(carBooking.getCarId()) && carBooking.getBookingStatus() == Status.ACTIVE) {
-                    isBooked = true;
-                }
-            }
-            if (!isBooked) {
-                available = Arrays.copyOf(available, available.length + 1);
-                available[available.length - 1] = car;
-            }
-        }
-        return available;
-    }
-
-    public CarBooking[] getUserBookings(UUID userId) {
-        CarBooking[] bookings = {};
-        boolean userHasBookings = false;
-
-        for (CarBooking booking : carBookings) {
-            if (booking.getUserId().equals(userId)) {
-                userHasBookings = true;
-                break;
-            }
-        }
-
-        if (!userHasBookings) {
-            throw new IllegalArgumentException("User has no bookings");
-        }
-
-        for (CarBooking booking : carBookings) {
-            boolean isRegisteredToUser = false;
-            if (booking.getUserId().equals(userId)) {
-                isRegisteredToUser = true;
-            }
-            if (isRegisteredToUser) {
-                bookings = Arrays.copyOf(bookings, bookings.length + 1);
-                bookings[bookings.length - 1] = booking;
-            }
-        }
-        return bookings;
-
-    }
 
     public CarBooking[] getCarBookings() {
-        return carBookings;
+        int nonNullBookingsCount = 0;
+
+        for (CarBooking booking : carBookings) {
+            if (booking != null) {
+                nonNullBookingsCount++;
+            }
+        }
+
+        CarBooking[] bookings = new CarBooking[nonNullBookingsCount];
+        int curIndex = 0;
+
+        for (CarBooking booking : carBookings) {
+            if (booking == null) {
+                break;
+            }
+            bookings[curIndex] = booking;
+            curIndex++;
+        }
+        return bookings;
     }
 
-    public CarBooking deleteCarBooking(UUID bookingId) {
-        int indexToRemove = -1;
-        for (int i = 0; i < carBookings.length; i++) {
+    public CarBooking cancelCarBooking(UUID bookingId) {
+        int indexToUpdate = -1;
+        int carBookingsLength = getCarBookings().length;
+        for (int i = 0; i < carBookingsLength; i++) {
             if (carBookings[i].getBookingId().equals(bookingId)) {
-                indexToRemove = i;
+                indexToUpdate = i;
                 break;
             }
         }
 
-        if (indexToRemove == -1) {
+        if (indexToUpdate == -1) {
             throw new IllegalArgumentException("Booking ID does not exist");
         }
 
-        CarBooking[] res = Arrays.copyOf(carBookings, carBookings.length - 1);
+        carBookings[indexToUpdate].setStatus(BookingStatus.CANCELLED);
 
-
-        CarBooking bookingRemoved = carBookings[indexToRemove];
-
-
-        int next = 0;
-        for (int i = 0; i < carBookings.length; i++) {
-            if (i != indexToRemove) {
-                res[next] = carBookings[i];
-                next++;
-            }
-        }
-
-        carBookings = res;
-        return bookingRemoved;
-
+        return carBookings[indexToUpdate];
 
     }
 
     public CarBooking createCarBooking(CarBooking booking) {
+        if (nextAvailableIndex == carBookings.length) {
+            CarBooking[] res = Arrays.copyOf(carBookings, carBookings.length * 2);
+            carBookings = res;
+        }
+        carBookings[nextAvailableIndex] = booking;
+        nextAvailableIndex++;
 
-
-        CarBooking[] res = Arrays.copyOf(carBookings, carBookings.length + 1);
-        res[carBookings.length] = booking;
-
-        carBookings = res;
 
         return booking;
 

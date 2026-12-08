@@ -15,7 +15,7 @@ public class User {
         return userId;
     }
 
-    public String getUserFirstname() {
+    public String getName() {
         return name;
     }
 

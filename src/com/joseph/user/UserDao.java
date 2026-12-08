@@ -3,18 +3,18 @@ package com.joseph.user;
 import java.util.UUID;
 
 public class UserDao {
-    public static User[] users;
+    private static final User[] users;
 
     static {
         users = new User[]{new User(UUID.randomUUID(), "James"), new User(UUID.randomUUID(), "Jamila")};
     }
 
-    public static User findUser(UUID userId) {
-        if (userId != null) {
+    public User findUser(UUID userID) {
+        if (userID != null) {
 
-            for (User user : users) {
-                if (user.getUserId().equals(userId)) {
-                    return user;
+            for (User currUser : users) {
+                if (userID.equals(currUser.getUserId())) {
+                    return currUser;
                 }
             }
 
@@ -23,6 +23,6 @@ public class UserDao {
     }
 
     public User[] getUsers() {
-        return users;
+        return users.clone();
     }
 }
