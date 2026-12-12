@@ -14,7 +14,7 @@ import java.util.UUID;
 //import com.joseph.user.UserDao;
 
 public class CarBookingService {
-    private CarBookingDao carBookingDao = new CarBookingDao();
+    private CarBookingDao carBookingDao = new CarBookingDataAccessService();
     private UserService userService = new UserService();
     private CarService carService = new CarService();
 
@@ -35,7 +35,7 @@ public class CarBookingService {
 
 
         // get all current bookings
-        CarBooking[] currentBookings = carBookingDao.getCarBookings();
+        CarBooking[] currentBookings = carBookingDao.fetchCarBookings();
 
         // check if active booking holds this car
         for (CarBooking carBooking : currentBookings) {
@@ -117,7 +117,7 @@ public class CarBookingService {
     }
 
     public CarBooking[] fetchAllBookings() {
-        CarBooking[] bookings = carBookingDao.getCarBookings();
+        CarBooking[] bookings = carBookingDao.fetchCarBookings();
         return bookings;
     }
 
@@ -171,7 +171,7 @@ public class CarBookingService {
     }
 
     private boolean isCarBooked(Car car) {
-        for (CarBooking carBooking : carBookingDao.getCarBookings()) {
+        for (CarBooking carBooking : carBookingDao.fetchCarBookings()) {
             if (car.getCarId().equals(carBooking.getCarId()) && carBooking.getBookingStatus().equals(BookingStatus.ACTIVE)) {
                 return true;
             }
